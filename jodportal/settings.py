@@ -30,11 +30,15 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = []
 
 render_host = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
 
 if render_host:
     ALLOWED_HOSTS.append(render_host)
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{render_host}'
+    )
 
 
 AUTH_USER_MODEL='accounts.costomuser'
@@ -140,7 +144,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STORAGES = {
