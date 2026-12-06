@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<h1> Application for {{job.title}}</h1>
+{%for app in applicants%}
+<div class="card">
+    <p><strong>Applicant:</strong> {{ app.applicant.username }}</p>
+
+    <p><strong>Applied on:</strong> {{ app.date_applied }}</p>
+    {%if app.resume%}
+    <a  href="{{ app.resume.url }}"
+               target="_blank">
+                View CV
+            </a>
+    {%else%}
+    <p>user not uploaded cv</p>
+    {%endif%}
+    <br>
+    <p>Status: {{ app.get_status_display }}</p>
+
+    <form method="POST"
+      action="{% url 'updatestatus' app.pk %}">
+
+    {% csrf_token %}
+
+    <button type="submit" name="status" value="shortlisted">
+        Shortlist
+    </button>
+
+    <button type="submit" name="status" value="rejected">
+        Reject
+    </button>
+
+</form>
+</div>
+{%endfor%}
+<a href="{% url 'job_list' %}">Back to Jobs</a>
+{%endblock%}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications{% endblock %}
+
+{% block content %}
+<h1>MY PROFILE</h1>
+<br>
+
+
+
+<br><br>
+
+
+        <div class="card">
+
+        <p><strong>NAME:</strong>{{ mypro.name }}</p><br><br>
+
+        <p><strong>NUMBER:</strong>{{ mypro.number }}</p><br><br>
+
+        <p><strong>LOCATION:</strong>{{ mypro.location }}</p><br><br>
+
+        <p><strong>ABOUT ME:</strong>{{ mypro.Aboutme }}</p><br>
+
+        <br>
+
+    <a class="btn" href="{% url 'empprofile' %}">Edit Profile</a><br><br>
+
+    <a class="btn" href="{% url 'job_list' %}">Back to Home</a>
+        </div>
+
+{%endblock%}

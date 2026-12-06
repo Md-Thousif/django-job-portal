@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }}{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <h1>{{ job.title }}</h1>
+
+    <br>
+
+    <p><strong>Company:</strong> {{ job.company }}</p>
+
+    <p><strong>Location:</strong> {{ job.location }}</p>
+
+    <p><strong>Salary:</strong> {{ job.salary }}</p>
+
+    <p><strong>Posted by:</strong> {{ job.posted_by.username }}</p>
+
+    <p><strong>Date:</strong> {{ job.date_posted }}</p>
+
+    <br>
+
+    <h3>Job Description</h3>
+
+    <p>{{ job.description|linebreaks }}</p>
+
+    <br>
+{% if user.is_authenticated and user.role == 'seeker' %}
+
+    <h3>Notifications</h3>
+
+    {% for n in no %}
+
+        <div class="card">
+            <p>{{ n.message }}</p>
+            <small>{{ n.created_at }}</small>
+        </div>
+
+    {% empty %}
+
+        <p>No notifications yet.</p>
+
+    {% endfor %}
+
+{% endif %}
+
+    {% if user.is_authenticated %}
+
+        {% if user.role == 'seeker' %}
+
+            {% if already_applied %}
+
+                <p class="success">You have already applied.</p>
+
+            {% else %}
+
+                <a class="btn" href="{% url 'apply_job' job.pk %}">
+    Apply for this Job
+</a>
+
+            {% endif %}
+
+        {% elif user.role == 'empolyer' %}
+
+            {% if job.posted_by_id == user.pk %}
+                <a class="btn"
+                   href="{% url 'update_job' job.pk %}">
+                    Edit Job
+                </a>
+
+                <a class="btn danger"
+                   href="{% url 'delete_job' job.pk %}">
+                    Delete Job
+                </a>
+
+            {% endif %}
+
+        {% endif %}
+
+    {% else %}
+
+        <a class="btn" href="{% url 'login' %}">
+            Login to Apply
+        </a>
+
+    {% endif %}
+
+</div>
+
+<a href="{% url 'job_list' %}">Back to Jobs</a>
+
+{% endblock %}

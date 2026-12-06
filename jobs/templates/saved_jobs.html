@@ -1,0 +1,61 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Saved Jobs{% endblock %}
+
+{% block content %}
+
+<h1>My Saved Jobs</h1>
+
+<p>Jobs you have saved for later.</p>
+
+<div class="job-grid">
+
+    {% for item in my_saved_jobs %}
+
+        <div class="card">
+
+            <h2>{{ item.job.title }}</h2>
+
+            <p><strong>Company:</strong> {{ item.job.company }}</p>
+
+            <p><strong>Location:</strong> {{ item.job.location }}</p>
+
+            <p><strong>Salary:</strong> ₹{{ item.job.salary }}</p>
+
+            <br>
+
+            <a class="btn"
+               href="{% url 'job_detail' item.job.pk %}">
+                View Details
+            </a>
+
+            <form method="POST"
+                  action="{% url 'save_job' item.job.pk %}"
+                  style="display:inline;">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="source" value="saved_jobs">
+
+                <button type="submit" class="save-btn">
+                    ★ Saved
+                </button>
+
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <p>You haven't saved any jobs yet.</p>
+
+        <a href="{% url 'job_list' %}" class="btn">
+            Explore Jobs
+        </a>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

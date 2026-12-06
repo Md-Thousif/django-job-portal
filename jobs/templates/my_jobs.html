@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}My Jobs{% endblock %}
+
+{% block content %}
+
+<h1>My Posted Jobs</h1>
+
+<br>
+
+<a class="btn" href="{% url 'create_job' %}">
+    Post New Job
+</a>
+
+<br><br>
+
+{% for j in my_jobs %}
+
+    <div class="card">
+
+        <h2>{{ j.title }}</h2>
+
+        <p>{{ j.company }}</p>
+
+        <p>{{ j.location }}</p>
+
+        <br>
+
+        <a class="btn"
+           href="{% url 'job_applied' j.pk %}">
+            View Application
+        </a>
+
+        <a class="btn"
+           href="{% url 'update_job' j.pk %}">
+            Edit
+        </a>
+
+        <a class="btn danger"
+           href="{% url 'delete_job' j.pk %}">
+            Delete
+        </a>
+
+    </div>
+
+{% empty %}
+
+    <p>You haven't posted any jobs yet.</p>
+
+{% endfor %}
+
+{% endblock %}

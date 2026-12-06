@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Job Portal{% endblock %}</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #030817;
+            color: #e5e7eb;
+        }
+
+        /* =========================
+           TOP NAVBAR
+        ========================= */
+
+        .topbar {
+            height: 66px;
+            background: #111827;
+            border-bottom: 1px solid #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 25px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .logo {
+            color: #818cf8;
+            font-size: 22px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .topbar-right span {
+            color: #cbd5e1;
+        }
+
+        /* Hamburger button */
+
+        .menu-btn {
+            background: transparent;
+            color: #e2e8f0;
+            font-size: 24px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .menu-btn:hover {
+            background: #24205a;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        button,
+        .btn {
+            background: #009bd8;
+            color: #00111f;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        button:hover,
+        .btn:hover {
+            background: #00b4f0;
+        }
+
+        .danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* =========================
+           DASHBOARD LAYOUT
+        ========================= */
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            min-height: calc(100vh - 66px);
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        /* Sidebar hidden initially */
+
+        .sidebar {
+            display: none;
+            background: #111827;
+            border-right: 1px solid #1e293b;
+            padding: 25px 12px;
+        }
+
+        .sidebar h3 {
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            padding: 0 12px;
+            margin-bottom: 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 7px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .sidebar a:hover {
+            background: #24205a;
+            color: #a5b4fc;
+        }
+
+        .sidebar hr {
+            border: 0;
+            border-top: 1px solid #263244;
+            margin: 20px 10px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            background: transparent;
+            color: #f87171;
+            text-align: left;
+            padding: 13px 15px;
+        }
+
+        .sidebar button:hover {
+            background: #3b1725;
+        }
+
+        /* Show sidebar after clicking menu */
+
+        .dashboard-layout.sidebar-open {
+            grid-template-columns: 242px minmax(0, 1fr);
+        }
+
+        .dashboard-layout.sidebar-open .sidebar {
+            display: block;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            min-width: 0;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 35px;
+        }
+
+        .main-content h1,
+        .main-content h2 {
+            color: #f8fafc;
+            margin-bottom: 12px;
+        }
+
+        .main-content p {
+            color: #94a3b8;
+        }
+
+        /* =========================
+           SEARCH BAR
+        ========================= */
+
+        .search-section {
+            background: #111c32;
+            border: 1px solid #1e2b45;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 22px 0;
+        }
+
+        .job-search {
+            display: grid;
+            grid-template-columns: 2fr 1.3fr 1fr auto;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 15px;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            background: #020b22;
+            color: #e2e8f0;
+        }
+
+        .job-search input {
+            margin: 0;
+            min-width: 0;
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        /* =========================
+           JOB CARDS
+        ========================= */
+
+        .job-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .card {
+            background: #020b22;
+            border: 1px solid #1e2b45;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 0;
+            color: #e2e8f0;
+        }
+
+        .card h2 {
+            color: #f8fafc;
+            font-size: 18px;
+        }
+
+        .card p {
+            margin: 9px 0;
+            color: #94a3b8;
+        }
+
+        /* =========================
+           JOB COUNT
+        ========================= */
+
+        .job-count {
+            margin: 20px 0;
+            color: #e2e8f0;
+        }
+
+        .job-count h3 {
+            font-size: 18px;
+        }
+
+        /* =========================
+           PAGINATION
+        ========================= */
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 9px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            background: #111c32;
+            color: #38bdf8;
+            border: 1px solid #1e3a5f;
+        }
+
+        .pagination .active {
+            background: #009bd8;
+            color: #00111f;
+        }
+
+        /* =========================
+           MESSAGES AND FOOTER
+        ========================= */
+
+        .success {
+            color: #4ade80;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            background: #111827;
+            color: #94a3b8;
+            padding: 18px;
+            border-top: 1px solid #1e293b;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1000px) {
+
+            .job-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 768px) {
+
+            .dashboard-layout.sidebar-open {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #1e293b;
+            }
+
+            .sidebar a {
+                display: block;
+            }
+
+            .main-content {
+                padding: 20px 14px;
+            }
+
+            .job-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .job-search {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                padding: 0 12px;
+            }
+
+        }
+        .save-btn {
+    background: transparent;
+    color: #38bdf8;
+    border: 1px solid #1e3a5f;
+    margin-left: 8px;
+}
+
+.save-btn:hover {
+    background: #172554;
+    color: #facc15;
+}
+.delete-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.delete-btn:hover {
+    background: #991b1b;
+    transform: translateY(-2px);
+}
+.notification {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    border: 1px solid #444;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.notification-content {
+    flex: 1;
+}
+@media (max-width: 600px) {
+    .notification {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .delete-btn {
+        padding: 7px 12px;
+    }
+}
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <header class="topbar">
+
+        <div class="header-left">
+
+            {% if user.is_authenticated %}
+
+                <button
+                    type="button"
+                    id="sidebarToggle"
+                    class="menu-btn"
+                    aria-label="Toggle sidebar"
+                    aria-expanded="false">
+                    ☰
+                </button>
+
+            {% endif %}
+
+            <a href="{% url 'job_list' %}" class="logo">
+                JobPortal
+            </a>
+
+        </div>
+
+        <div class="topbar-right">
+
+            {% if user.is_authenticated %}
+
+                <span>{{ user.username }}</span>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="btn">Login</a>
+
+                <a href="{% url 'signup' %}" class="btn">Signup</a>
+
+            {% endif %}
+
+        </div>
+
+    </header>
+
+
+    <!-- DASHBOARD -->
+
+    <div class="dashboard-layout" id="dashboardLayout">
+
+        {% if user.is_authenticated %}
+
+            <!-- SIDEBAR -->
+
+            <aside class="sidebar">
+
+                {% if user.role == 'empolyer' %}
+
+                    <h3>Employer Dashboard</h3>
+
+                    <a href="{% url 'job_list' %}">
+                        ⌂ Dashboard
+                    </a>
+
+                    <a href="{% url 'empprofile' %}">
+                        ♙ My Profile
+                    </a>
+
+                    <a href="{% url 'my_jobs' %}">
+                        ▣ My Jobs
+                    </a>
+
+                    <a href="{% url 'create_job' %}">
+                        ＋ Post a Job
+                    </a>
+
+                {% elif user.role == 'seeker' %}
+
+                    <h3>Job Seeker Dashboard</h3>
+
+                    <a href="{% url 'job_list' %}">
+                        ⌂ Dashboard
+                    </a>
+                    <a href="{% url 'my_notifi' %}">
+                       🔔 Notifications
+                    </a>
+
+                    <a href="{% url 'job_list' %}">
+                        ⌕ Job Search
+                    </a>
+
+                    <a href="{% url 'seeprofile' %}">
+                        ♙ My Profile
+                    </a>
+                    <a href="{% url 'saved_jobs' %}">
+                        ★ Saved Jobs
+                    </a>
+
+                    <a href="{% url 'my_applications' %}">
+                        ▣ My Applications
+                    </a>
+
+                {% endif %}
+
+                <hr>
+
+                <form
+                    method="POST"
+                    action="{% url 'del_acct' user.pk %}"
+                    onsubmit="return confirm('Are you sure you want to delete your account?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Delete Account
+                    </button>
+
+                </form>
+
+            </aside>
+
+        {% endif %}
+
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <p class="success">{{ message }}</p>
+
+                {% endfor %}
+
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        Copyright &copy; 2026 JobPortal. All rights reserved.
+    </footer>
+
+
+    <!-- SIDEBAR JAVASCRIPT -->
+
+    <script>
+
+        const menuButton = document.getElementById("sidebarToggle");
+
+        const dashboard = document.getElementById("dashboardLayout");
+
+        if (menuButton && dashboard) {
+
+            menuButton.addEventListener("click", function () {
+
+                dashboard.classList.toggle("sidebar-open");
+
+                const isOpen =
+                    dashboard.classList.contains("sidebar-open");
+
+                menuButton.setAttribute("aria-expanded", isOpen);
+
+                menuButton.textContent = isOpen ? "✕" : "☰";
+
+            });
+
+        }
+
+    </script>
+
+</body>
+</html>

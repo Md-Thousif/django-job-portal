@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Jobs{% endblock %}
+
+{% block content %}
+
+<h1>Available Jobs</h1>
+<p>Find your next career opportunity.</p>
+
+<!-- Search section -->
+<div class="search-section">
+
+    <h2>Find Your Dream Job</h2>
+
+    <form method="GET"
+          action="{% url 'job_list' %}"
+          class="job-search">
+
+        <input
+            type="text"
+            name="q"
+            placeholder="Job title or company"
+            value="{{ search }}"
+        >
+
+        <input
+            type="text"
+            name="location"
+            placeholder="Location"
+            value="{{ location }}"
+        >
+
+        <input
+            type="number"
+            name="min_salary"
+            placeholder="Minimum salary"
+            value="{{ min_salary }}"
+            min="0"
+        >
+
+        <button type="submit">Search Jobs</button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'job_list' %}" class="btn">
+        Clear Filters
+    </a>
+
+</div>
+
+<!-- Job count -->
+<div class="job-count">
+
+    {% if search or location or min_salary %}
+        <h3>{{ total_jobs }} jobs found</h3>
+    {% else %}
+        <h3>{{ total_jobs }} jobs available</h3>
+    {% endif %}
+
+</div>
+
+<!-- Job cards -->
+<div class="job-grid">
+
+    {% for j in all_job %}
+
+        <div class="card">
+
+            <h2>{{ j.title }}</h2>
+
+            <p><strong>Company:</strong> {{ j.company }}</p>
+
+            <p><strong>Location:</strong> {{ j.location }}</p>
+
+            <p><strong>Salary:</strong> ₹{{ j.salary }}</p>
+
+            <p><strong>Posted:</strong> {{ j.date_posted }}</p>
+
+            <br>
+
+            <a class="btn"
+               href="{% url 'job_detail' j.pk %}">
+                View Details →
+            </a>
+            {% if user.is_authenticated and user.role == 'seeker' %}
+
+    <form method="POST"
+          action="{% url 'save_job' j.pk %}"
+          style="display:inline;">
+
+        {% csrf_token %}
+
+        <button type="submit" class="save-btn">
+
+            {% if j.pk in saved_job_ids %}
+                ★ Saved
+            {% else %}
+                ☆ Save Job
+            {% endif %}
+
+        </button>
+
+    </form>
+
+{% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No jobs found. Try changing your search filters.</p>
+
+    {% endfor %}
+
+</div>
+
+<!-- Pagination -->
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+
+        <a href="?q={{ search|urlencode }}&location={{ location|urlencode }}&min_salary={{ min_salary|urlencode }}&page=1">
+            First
+        </a>
+
+        <a href="?q={{ search|urlencode }}&location={{ location|urlencode }}&min_salary={{ min_salary|urlencode }}&page={{ page_obj.previous_page_number }}">
+            Previous
+        </a>
+
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+
+        {% if page_obj.number == num %}
+
+            <span class="active">{{ num }}</span>
+
+        {% else %}
+
+            <a href="?q={{ search|urlencode }}&location={{ location|urlencode }}&min_salary={{ min_salary|urlencode }}&page={{ num }}">
+                {{ num }}
+            </a>
+
+        {% endif %}
+
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+
+        <a href="?q={{ search|urlencode }}&location={{ location|urlencode }}&min_salary={{ min_salary|urlencode }}&page={{ page_obj.next_page_number }}">
+            Next →
+        </a>
+
+        <a href="?q={{ search|urlencode }}&location={{ location|urlencode }}&min_salary={{ min_salary|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+            Last
+        </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
