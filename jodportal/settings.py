@@ -160,6 +160,8 @@ if os.environ.get('AWS_STORAGE_BUCKET_NAME'):
                 'access_key': os.environ['AWS_ACCESS_KEY_ID'],
                 'secret_key': os.environ['AWS_SECRET_ACCESS_KEY'],
                 'addressing_style': 'path',
+                'signature_version': 's3v4',
+                'addressing_style': 'path',
                 'default_acl': None,
                 'querystring_auth': True,
                 'file_overwrite': False,
